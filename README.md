@@ -9,7 +9,7 @@ strategy, and test its profitability after trading fees.
 |---|---|---|
 | 1. Data foundation: clean prices and headlines, price features, target, train/test split | Person 1 | `person1_data_foundation.ipynb` |
 | 2. News features: sentiment polarity and subjectivity, backward/forward-looking classifier | Person 2 | _to be added_ |
-| 3. Model: train, evaluate against baselines | Person 3 | _to be added_ |
+| 3. Model: train, evaluate against baselines | Person 3 | `person3_model.ipynb` |
 | 4. Trading strategy and backtest net of fees | Person 4 | _to be added_ |
 
 ## Repo layout
@@ -30,6 +30,18 @@ outputs/    hand-off files produced by each stage
 
 Key decisions (all configurable in the first code cell of the notebook): primary target is the 5-trading-day future
 return; train through 2016-12-31, test from 2017-01-01, with a 10-day embargo at the boundary.
+
+## Stage 3 outputs (`outputs/`)
+
+| File | Contents |
+|---|---|
+| `predictions.csv` | Hand-off to Person 4: one row per test day with `prob_up`, `pred_direction` (+1/-1), walk-forward versions, `pred_ret_5d`, and realised `fwd_ret_5d`/`fwd_ret_1d` for backtesting |
+| `model_test_metrics.csv`, `model_cv_results.csv`, `model_walkforward_metrics.csv`, `model_auc_ci.csv`, `model_regression_metrics.csv` | Metric tables (test period only, plus train CV) |
+| `feature_importance.csv` | Permutation importance of the primary model on test |
+
+Headline result: no model beats the "always up" baseline on the 2017-2019 test period (test ROC AUC 0.47-0.52, all
+95% intervals include 0.5). Stage 3 needs `outputs/features_full.csv`, produced by `python person2_news_features.py score`
+then `merge`. It also needs scikit-learn.
 
 ## Running
 

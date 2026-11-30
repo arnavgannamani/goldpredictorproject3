@@ -38,9 +38,12 @@ return; train through 2016-12-31, test from 2017-01-01, with a 10-day embargo at
 | `predictions.csv` | Hand-off to Person 4: one row per test day with `prob_up`, `pred_direction` (+1/-1), walk-forward versions, `pred_ret_5d`, and realised `fwd_ret_5d`/`fwd_ret_1d` for backtesting |
 | `model_test_metrics.csv`, `model_cv_results.csv`, `model_walkforward_metrics.csv`, `model_auc_ci.csv`, `model_regression_metrics.csv` | Metric tables (test period only, plus train CV) |
 | `feature_importance.csv` | Permutation importance of the primary model on test |
+| `single_feature_signals.csv` | Each feature as a stand-alone long/short rule: direction + threshold fixed on train, test IC and hit rate |
+| `model_horizon_cv.csv` | Train-CV comparison of 1 / 5 / 10-day horizons |
 
 Headline result: no model beats the "always up" baseline on the 2017-2019 test period (test ROC AUC 0.47-0.52, all
-95% intervals include 0.5). Stage 3 needs `outputs/features_full.csv`, produced by `python person2_news_features.py score`
+95% intervals include 0.5). The best single news signal is contrarian backward-looking
+polarity (test IC +0.10, not significant). `predictions.csv` includes that rule and the raw news features. Stage 3 needs `outputs/features_full.csv`, produced by `python person2_news_features.py score`
 then `merge`. It also needs scikit-learn.
 
 ## Running

@@ -8,9 +8,9 @@ strategy, and test its profitability after trading fees.
 | Stage | Owner | Notebook / output |
 |---|---|---|
 | 1. Data foundation: clean prices and headlines, price features, target, train/test split | Person 1 | `person1_data_foundation.ipynb` |
-| 2. News features: sentiment polarity and subjectivity, backward/forward-looking classifier | Person 2 | _to be added_ |
+| 2. News features: sentiment polarity and subjectivity, backward/forward-looking classifier | Person 2 | `person2_news_features.py` |
 | 3. Model: train, evaluate against baselines | Person 3 | `person3_model.ipynb` |
-| 4. Trading strategy and backtest net of fees | Person 4 | _to be added_ |
+| 4. Trading strategy and backtest net of fees | Person 4 | `person4_backtest.py` |
 
 ## Repo layout
 
@@ -49,6 +49,28 @@ then `merge`. It also needs scikit-learn.
 ## Running
 
 Open the notebook from the repo root and run all cells (Python 3 with pandas, numpy, matplotlib).
+Run the backtest with `python person4_backtest.py` (Python standard library only).
+
+## Stage 4 backtest
+
+The backtest reads Person 3's `outputs/predictions.csv` and uses only rows from the held-out test
+period. Each five-day signal is opened at that day's close and held for five sessions, so overlapping
+five-day forecasts are not counted as independent bets. Daily P&L uses the handoff's realised
+`fwd_ret_1d`; the five-day returns are not summed. Results compare the primary and walk-forward
+classifier, a confidence-filtered walk-forward strategy, the train-fixed best-news-feature rule,
+the regression direction, a 50-day trend baseline, and buy-and-hold.
+
+The default transaction fee is 5 basis points per side (`--fee-bps`), applied to position turnover,
+including entry and final liquidation. It is an explicit assumption, not a broker quote. The script
+writes `outputs/backtest_daily.csv`, `outputs/backtest_summary.csv`, and
+`outputs/backtest_fee_sensitivity.csv` (0/5/10/20 basis points per side); `--threshold` (default
+0.55) controls the confidence-filtered strategy.
+
+On the current 2017-2019 test period, the train-fixed best-news rule returns 13.80% net at 5 bps per
+side versus 13.42% for buy-and-hold, but falls to 8.35% at 10 bps while buy-and-hold returns 13.31%.
+The classifier's test AUCs are near chance and its confidence interval includes 0.5. This small,
+cost-sensitive news-rule advantage is not robust evidence of an edge; buy-and-hold is the prudent
+recommendation unless the signal is validated on a new holdout period.
 
 ## Data
 
